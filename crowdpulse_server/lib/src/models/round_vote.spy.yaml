@@ -1,0 +1,12 @@
+class: RoundVote
+table: crowd_round_vote
+fields:
+  roundId: int, relation(parent=crowd_round, onDelete=Cascade)
+  participantId: int, relation(parent=crowd_participant, onDelete=Cascade)
+  optionIndex: int
+  pointsAwarded: int, default=0
+  votedAt: DateTime, default=now
+indexes:
+  crowd_vote_unique_idx:
+    fields: roundId, participantId
+    unique: true

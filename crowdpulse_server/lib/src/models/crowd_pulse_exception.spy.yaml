@@ -1,0 +1,4 @@
+exception: CrowdPulseException
+fields:
+  code: String
+  message: String

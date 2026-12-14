@@ -1,0 +1,10 @@
+class: VoiceNarrationResult
+fields:
+  text: String
+  languageCode: String
+  voiceName: String
+  provider: String
+  usedFallback: bool
+  audioBase64: String?
+  mimeType: String?
+  note: String?

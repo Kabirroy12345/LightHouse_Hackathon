@@ -1,0 +1,15 @@
+class: RoomRound
+table: crowd_round
+fields:
+  roomId: int, relation(parent=crowd_room, onDelete=Cascade)
+  prompt: String
+  roundType: String, default='quiz'
+  optionsJson: String
+  correctOptionIndex: int?
+  status: String, default='active'
+  durationSeconds: int, default=20
+  startedAt: DateTime, default=now
+  endsAt: DateTime
+indexes:
+  crowd_round_room_idx:
+    fields: roomId

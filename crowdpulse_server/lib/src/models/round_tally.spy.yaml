@@ -1,0 +1,14 @@
+class: RoundTally
+fields:
+  roundId: int
+  prompt: String
+  roundType: String
+  options: List<String>
+  counts: List<int>
+  totalVotes: int
+  status: String
+  correctOptionIndex: int?
+  durationSeconds: int
+  startedAt: DateTime
+  endsAt: DateTime
+  serverNow: DateTime

@@ -1,0 +1,7 @@
+class: VoiceStatus
+fields:
+  gnaniConfigured: bool
+  providerName: String
+  model: String
+  supportedLanguages: List<String>
+  supportedVoices: List<String>

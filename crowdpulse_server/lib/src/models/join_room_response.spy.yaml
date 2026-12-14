@@ -1,0 +1,6 @@
+class: JoinRoomResponse
+fields:
+  room: Room
+  participant: RoomParticipant
+  joinToken: String
+  snapshot: RoomSnapshot

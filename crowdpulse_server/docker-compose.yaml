@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: crowdpulse
+      POSTGRES_PASSWORD: "doSuSE3cJk7z5jcZGIaoXktw-Bk71SSS"
+    volumes:
+      - crowdpulse_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: crowdpulse_test
+      POSTGRES_PASSWORD: "D-gnazqHLcluVqdovyJ4AWpRrMiFj4G7"
+    volumes:
+      - crowdpulse_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  crowdpulse_data:
+  crowdpulse_test_data:

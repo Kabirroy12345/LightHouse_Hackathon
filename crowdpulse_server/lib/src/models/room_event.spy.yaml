@@ -1,0 +1,15 @@
+class: RoomEvent
+fields:
+  type: String
+  roomCode: String
+  energyScore: int?
+  participant: RoomParticipant?
+  pulseMark: PulseMark?
+  roundTally: RoundTally?
+  participants: List<RoomParticipant>?
+  activeMode: String?
+  voiceText: String?
+  voiceLanguage: String?
+  voiceAudioBase64: String?
+  voiceProvider: String?
+  emittedAt: DateTime

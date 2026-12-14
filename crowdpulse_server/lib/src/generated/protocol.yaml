@@ -1,0 +1,35 @@
+emailIdp:
+  - startOtpLogin:
+  - verifyOtpLoginCode:
+  - finishOtpLogin:
+  - finishOtpRegistration:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
+room:
+  - createRoom:
+  - listMyHostedRooms:
+  - rejoinAsHost:
+  - joinRoom:
+  - getRoomSnapshot:
+  - watchRoom:
+  - setRoomMode:
+  - sendPulseMark:
+  - clearCanvas:
+  - startRound:
+  - submitVote:
+  - revealRound:
+  - closeRoom:
+voice:
+  - getVoiceStatus:
+  - updateRoomVoiceConfig:
+  - narrateToRoom:
+greeting:
+  - hello:

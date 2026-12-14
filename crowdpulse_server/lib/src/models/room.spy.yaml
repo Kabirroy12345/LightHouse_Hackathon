@@ -1,0 +1,17 @@
+class: Room
+table: crowd_room
+fields:
+  code: String
+  title: String
+  hostUserId: String?, scope=serverOnly
+  hostName: String
+  activeMode: String, default='canvas'
+  energyScore: int, default=0
+  isActive: bool, default=true
+  voiceLanguage: String, default='en-IN'
+  voiceName: String, default='Shivani'
+  createdAt: DateTime, default=now
+indexes:
+  crowd_room_code_idx:
+    fields: code
+    unique: true

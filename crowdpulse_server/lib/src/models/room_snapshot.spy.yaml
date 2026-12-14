@@ -1,0 +1,8 @@
+class: RoomSnapshot
+fields:
+  room: Room
+  participants: List<RoomParticipant>
+  activeRound: RoundTally?
+  recentMarks: List<PulseMark>
+  pastRoundCount: int
+  gnaniConfigured: bool

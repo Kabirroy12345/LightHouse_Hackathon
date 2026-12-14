@@ -1,0 +1,18 @@
+class: RoomParticipant
+table: crowd_participant
+fields:
+  roomId: int, relation(parent=crowd_room, onDelete=Cascade)
+  displayName: String
+  colorHex: String
+  userId: String?, scope=serverOnly
+  joinToken: String?, scope=serverOnly
+  score: int, default=0
+  pulseCount: int, default=0
+  isHost: bool, default=false
+  joinedAt: DateTime, default=now
+indexes:
+  crowd_participant_room_idx:
+    fields: roomId
+  crowd_participant_token_idx:
+    fields: joinToken
+    unique: true

@@ -1,0 +1,16 @@
+class: PulseMark
+table: crowd_pulse_mark
+fields:
+  roomId: int, relation(parent=crowd_room, onDelete=Cascade)
+  participantId: int, relation(parent=crowd_participant, onDelete=Cascade)
+  participantName: String
+  colorHex: String
+  kind: String, default='ripple'
+  x: double
+  y: double
+  endX: double?
+  endY: double?
+  createdAt: DateTime, default=now
+indexes:
+  crowd_pulse_room_idx:
+    fields: roomId, createdAt
