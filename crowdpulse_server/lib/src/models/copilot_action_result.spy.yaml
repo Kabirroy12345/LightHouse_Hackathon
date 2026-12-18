@@ -1,0 +1,5 @@
+class: CopilotActionResult
+fields:
+  log: CopilotLog
+  launchedRound: RoundTally?
+  updatedRoom: Room

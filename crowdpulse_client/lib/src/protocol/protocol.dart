@@ -11,12 +11,15 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:crowdpulse_client/src/protocol/copilot_log.dart' as _i0v6nca4;
 import 'package:crowdpulse_client/src/protocol/room.dart' as _ic59lxg0;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'copilot_action_result.dart' as _ins12te9;
+import 'copilot_log.dart' as _ipqhoeos;
 import 'crowd_pulse_exception.dart' as _iomftu0u;
 import 'greetings/greeting.dart' as _izw8z7ou;
 import 'join_room_response.dart' as _i2fajtwe;
@@ -30,6 +33,8 @@ import 'round_tally.dart' as _imfs6hw9;
 import 'round_vote.dart' as _i8717v6z;
 import 'voice_narration_result.dart' as _i57764iy;
 import 'voice_status.dart' as _iiepmy64;
+export 'copilot_action_result.dart';
+export 'copilot_log.dart';
 export 'crowd_pulse_exception.dart';
 export 'greetings/greeting.dart';
 export 'join_room_response.dart';
@@ -58,6 +63,8 @@ class Protocol extends _isc.SerializationManager
       _isc.ProtocolDeserialization.cached(
         this,
         types: const [
+          _isc.getType<_ins12te9.CopilotActionResult>,
+          _isc.getType<_ipqhoeos.CopilotLog>,
           _isc.getType<_iomftu0u.CrowdPulseException>,
           _isc.getType<_izw8z7ou.Greeting>,
           _isc.getType<_i2fajtwe.JoinRoomResponse>,
@@ -71,6 +78,8 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i8717v6z.RoundVote>,
           _isc.getType<_i57764iy.VoiceNarrationResult>,
           _isc.getType<_iiepmy64.VoiceStatus>,
+          _isc.getType<_ins12te9.CopilotActionResult?>,
+          _isc.getType<_ipqhoeos.CopilotLog?>,
           _isc.getType<_iomftu0u.CrowdPulseException?>,
           _isc.getType<_izw8z7ou.Greeting?>,
           _isc.getType<_i2fajtwe.JoinRoomResponse?>,
@@ -87,8 +96,11 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_iw8zamkd.RoomParticipant>>,
           _isc.getType<List<_iw8zamkd.RoomParticipant>?>,
           _isc.getType<List<_iqdn9dpw.PulseMark>>,
+          _isc.getType<List<_ipqhoeos.CopilotLog>>,
+          _isc.getType<List<_ipqhoeos.CopilotLog>?>,
           _isc.getType<List<String>>,
           _isc.getType<List<int>>,
+          _isc.getType<List<_i0v6nca4.CopilotLog>>,
           _isc.getType<List<_ic59lxg0.Room>>,
           _isc.getType<List<String>>,
         ],
@@ -97,6 +109,8 @@ class Protocol extends _isc.SerializationManager
           _iacc.Protocol.new,
         ],
         classNames: const [
+          'CopilotActionResult',
+          'CopilotLog',
           'CrowdPulseException',
           'Greeting',
           'JoinRoomResponse',
@@ -137,6 +151,12 @@ class Protocol extends _isc.SerializationManager
       }
     }
 
+    if (t == _ins12te9.CopilotActionResult) {
+      return _ins12te9.CopilotActionResult.fromJson(data) as T;
+    }
+    if (t == _ipqhoeos.CopilotLog) {
+      return _ipqhoeos.CopilotLog.fromJson(data) as T;
+    }
     if (t == _iomftu0u.CrowdPulseException) {
       return _iomftu0u.CrowdPulseException.fromJson(data) as T;
     }
@@ -175,6 +195,15 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _iiepmy64.VoiceStatus) {
       return _iiepmy64.VoiceStatus.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_ins12te9.CopilotActionResult?>()) {
+      return (data != null
+              ? _ins12te9.CopilotActionResult.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_ipqhoeos.CopilotLog?>()) {
+      return (data != null ? _ipqhoeos.CopilotLog.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_iomftu0u.CrowdPulseException?>()) {
       return (data != null
@@ -243,11 +272,31 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ipqhoeos.CopilotLog>) {
+      return (data as List)
+              .map((e) => deserialize<_ipqhoeos.CopilotLog>(e))
+              .toList()
+          as T;
+    }
+    if (t == _isc.getType<List<_ipqhoeos.CopilotLog>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_ipqhoeos.CopilotLog>(e))
+                    .toList()
+              : null)
+          as T;
+    }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
+    }
+    if (t == List<_i0v6nca4.CopilotLog>) {
+      return (data as List)
+              .map((e) => deserialize<_i0v6nca4.CopilotLog>(e))
+              .toList()
+          as T;
     }
     if (t == List<_ic59lxg0.Room>) {
       return (data as List).map((e) => deserialize<_ic59lxg0.Room>(e)).toList()
@@ -271,6 +320,8 @@ class Protocol extends _isc.SerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _ins12te9.CopilotActionResult => 'CopilotActionResult',
+      _ipqhoeos.CopilotLog => 'CopilotLog',
       _iomftu0u.CrowdPulseException => 'CrowdPulseException',
       _izw8z7ou.Greeting => 'Greeting',
       _i2fajtwe.JoinRoomResponse => 'JoinRoomResponse',
@@ -298,6 +349,10 @@ class Protocol extends _isc.SerializationManager
     }
 
     switch (data) {
+      case _ins12te9.CopilotActionResult():
+        return 'CopilotActionResult';
+      case _ipqhoeos.CopilotLog():
+        return 'CopilotLog';
       case _iomftu0u.CrowdPulseException():
         return 'CrowdPulseException';
       case _izw8z7ou.Greeting():
@@ -345,6 +400,12 @@ class Protocol extends _isc.SerializationManager
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'CopilotActionResult') {
+      return deserialize<_ins12te9.CopilotActionResult>(data['data']);
+    }
+    if (dataClassName == 'CopilotLog') {
+      return deserialize<_ipqhoeos.CopilotLog>(data['data']);
     }
     if (dataClassName == 'CrowdPulseException') {
       return deserialize<_iomftu0u.CrowdPulseException>(data['data']);

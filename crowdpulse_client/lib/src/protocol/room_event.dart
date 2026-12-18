@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:crowdpulse_client/src/protocol/protocol.dart' as _iwh480qd;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'copilot_log.dart' as _ipqhoeos;
 import 'pulse_mark.dart' as _iqdn9dpw;
 import 'room_participant.dart' as _iw8zamkd;
 import 'round_tally.dart' as _imfs6hw9;
@@ -31,6 +32,7 @@ abstract class RoomEvent
     this.voiceLanguage,
     this.voiceAudioBase64,
     this.voiceProvider,
+    this.copilotLog,
     required this.emittedAt,
   });
 
@@ -47,6 +49,7 @@ abstract class RoomEvent
     String? voiceLanguage,
     String? voiceAudioBase64,
     String? voiceProvider,
+    _ipqhoeos.CopilotLog? copilotLog,
     required DateTime emittedAt,
   }) = _RoomEventImpl;
 
@@ -80,6 +83,11 @@ abstract class RoomEvent
       voiceLanguage: jsonSerialization['voiceLanguage'] as String?,
       voiceAudioBase64: jsonSerialization['voiceAudioBase64'] as String?,
       voiceProvider: jsonSerialization['voiceProvider'] as String?,
+      copilotLog: jsonSerialization['copilotLog'] == null
+          ? null
+          : _iwh480qd.Protocol().deserialize<_ipqhoeos.CopilotLog>(
+              jsonSerialization['copilotLog'],
+            ),
       emittedAt: _isc.DateTimeJsonExtension.fromJson(
         jsonSerialization['emittedAt'],
       ),
@@ -110,6 +118,8 @@ abstract class RoomEvent
 
   String? voiceProvider;
 
+  _ipqhoeos.CopilotLog? copilotLog;
+
   DateTime emittedAt;
 
   /// Returns a shallow copy of this [RoomEvent]
@@ -130,6 +140,7 @@ abstract class RoomEvent
     String? voiceLanguage,
     String? voiceAudioBase64,
     String? voiceProvider,
+    _ipqhoeos.CopilotLog? copilotLog = const _UndefinedRoomEvent$copilotLog(),
     DateTime? emittedAt,
   });
   @override
@@ -149,6 +160,7 @@ abstract class RoomEvent
       if (voiceLanguage != null) 'voiceLanguage': voiceLanguage,
       if (voiceAudioBase64 != null) 'voiceAudioBase64': voiceAudioBase64,
       if (voiceProvider != null) 'voiceProvider': voiceProvider,
+      if (copilotLog != null) 'copilotLog': copilotLog?.toJson(),
       'emittedAt': emittedAt.toJson(),
     };
   }
@@ -172,6 +184,7 @@ abstract class RoomEvent
       if (voiceLanguage != null) 'voiceLanguage': voiceLanguage,
       if (voiceAudioBase64 != null) 'voiceAudioBase64': voiceAudioBase64,
       if (voiceProvider != null) 'voiceProvider': voiceProvider,
+      if (copilotLog != null) 'copilotLog': copilotLog?.toJsonForProtocol(),
       'emittedAt': emittedAt.toJson(),
     };
   }
@@ -199,6 +212,11 @@ class _UndefinedRoomEvent$roundTally extends _isc.UndefinedSentinel
   const _UndefinedRoomEvent$roundTally();
 }
 
+class _UndefinedRoomEvent$copilotLog extends _isc.UndefinedSentinel
+    implements _ipqhoeos.CopilotLog {
+  const _UndefinedRoomEvent$copilotLog();
+}
+
 class _RoomEventImpl extends RoomEvent {
   _RoomEventImpl({
     required String type,
@@ -213,6 +231,7 @@ class _RoomEventImpl extends RoomEvent {
     String? voiceLanguage,
     String? voiceAudioBase64,
     String? voiceProvider,
+    _ipqhoeos.CopilotLog? copilotLog,
     required DateTime emittedAt,
   }) : super._(
          type: type,
@@ -227,6 +246,7 @@ class _RoomEventImpl extends RoomEvent {
          voiceLanguage: voiceLanguage,
          voiceAudioBase64: voiceAudioBase64,
          voiceProvider: voiceProvider,
+         copilotLog: copilotLog,
          emittedAt: emittedAt,
        );
 
@@ -249,6 +269,7 @@ class _RoomEventImpl extends RoomEvent {
     Object? voiceLanguage = _Undefined,
     Object? voiceAudioBase64 = _Undefined,
     Object? voiceProvider = _Undefined,
+    _ipqhoeos.CopilotLog? copilotLog = const _UndefinedRoomEvent$copilotLog(),
     DateTime? emittedAt,
   }) {
     return RoomEvent(
@@ -278,6 +299,9 @@ class _RoomEventImpl extends RoomEvent {
       voiceProvider: voiceProvider is String?
           ? voiceProvider
           : this.voiceProvider,
+      copilotLog: copilotLog is _isc.UndefinedSentinel
+          ? this.copilotLog?.copyWith()
+          : copilotLog,
       emittedAt: emittedAt ?? this.emittedAt,
     );
   }

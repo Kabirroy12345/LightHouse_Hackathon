@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:crowdpulse_client/src/protocol/protocol.dart' as _iwh480qd;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'copilot_log.dart' as _ipqhoeos;
 import 'pulse_mark.dart' as _iqdn9dpw;
 import 'room.dart' as _ieflxecy;
 import 'room_participant.dart' as _iw8zamkd;
@@ -26,6 +27,8 @@ abstract class RoomSnapshot
     required this.recentMarks,
     required this.pastRoundCount,
     required this.gnaniConfigured,
+    required this.aiConfigured,
+    this.recentCopilotLogs,
   });
 
   factory RoomSnapshot({
@@ -35,6 +38,8 @@ abstract class RoomSnapshot
     required List<_iqdn9dpw.PulseMark> recentMarks,
     required int pastRoundCount,
     required bool gnaniConfigured,
+    required bool aiConfigured,
+    List<_ipqhoeos.CopilotLog>? recentCopilotLogs,
   }) = _RoomSnapshotImpl;
 
   factory RoomSnapshot.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -58,6 +63,14 @@ abstract class RoomSnapshot
       gnaniConfigured: _isc.BoolJsonExtension.fromJson(
         jsonSerialization['gnaniConfigured'],
       ),
+      aiConfigured: _isc.BoolJsonExtension.fromJson(
+        jsonSerialization['aiConfigured'],
+      ),
+      recentCopilotLogs: jsonSerialization['recentCopilotLogs'] == null
+          ? null
+          : _iwh480qd.Protocol().deserialize<List<_ipqhoeos.CopilotLog>>(
+              jsonSerialization['recentCopilotLogs'],
+            ),
     );
   }
 
@@ -73,6 +86,10 @@ abstract class RoomSnapshot
 
   bool gnaniConfigured;
 
+  bool aiConfigured;
+
+  List<_ipqhoeos.CopilotLog>? recentCopilotLogs;
+
   /// Returns a shallow copy of this [RoomSnapshot]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -84,6 +101,9 @@ abstract class RoomSnapshot
     List<_iqdn9dpw.PulseMark>? recentMarks,
     int? pastRoundCount,
     bool? gnaniConfigured,
+    bool? aiConfigured,
+    List<_ipqhoeos.CopilotLog>? recentCopilotLogs =
+        const _isc.$UndefinedList<_ipqhoeos.CopilotLog>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -95,6 +115,11 @@ abstract class RoomSnapshot
       'recentMarks': recentMarks.toJson(valueToJson: (v) => v.toJson()),
       'pastRoundCount': pastRoundCount,
       'gnaniConfigured': gnaniConfigured,
+      'aiConfigured': aiConfigured,
+      if (recentCopilotLogs != null)
+        'recentCopilotLogs': recentCopilotLogs?.toJson(
+          valueToJson: (v) => v.toJson(),
+        ),
     };
   }
 
@@ -112,6 +137,11 @@ abstract class RoomSnapshot
       ),
       'pastRoundCount': pastRoundCount,
       'gnaniConfigured': gnaniConfigured,
+      'aiConfigured': aiConfigured,
+      if (recentCopilotLogs != null)
+        'recentCopilotLogs': recentCopilotLogs?.toJson(
+          valueToJson: (v) => v.toJsonForProtocol(),
+        ),
     };
   }
 
@@ -134,6 +164,8 @@ class _RoomSnapshotImpl extends RoomSnapshot {
     required List<_iqdn9dpw.PulseMark> recentMarks,
     required int pastRoundCount,
     required bool gnaniConfigured,
+    required bool aiConfigured,
+    List<_ipqhoeos.CopilotLog>? recentCopilotLogs,
   }) : super._(
          room: room,
          participants: participants,
@@ -141,6 +173,8 @@ class _RoomSnapshotImpl extends RoomSnapshot {
          recentMarks: recentMarks,
          pastRoundCount: pastRoundCount,
          gnaniConfigured: gnaniConfigured,
+         aiConfigured: aiConfigured,
+         recentCopilotLogs: recentCopilotLogs,
        );
 
   /// Returns a shallow copy of this [RoomSnapshot]
@@ -155,6 +189,9 @@ class _RoomSnapshotImpl extends RoomSnapshot {
     List<_iqdn9dpw.PulseMark>? recentMarks,
     int? pastRoundCount,
     bool? gnaniConfigured,
+    bool? aiConfigured,
+    List<_ipqhoeos.CopilotLog>? recentCopilotLogs =
+        const _isc.$UndefinedList<_ipqhoeos.CopilotLog>(),
   }) {
     return RoomSnapshot(
       room: room ?? this.room.copyWith(),
@@ -167,6 +204,10 @@ class _RoomSnapshotImpl extends RoomSnapshot {
           recentMarks ?? this.recentMarks.map((e0) => e0.copyWith()).toList(),
       pastRoundCount: pastRoundCount ?? this.pastRoundCount,
       gnaniConfigured: gnaniConfigured ?? this.gnaniConfigured,
+      aiConfigured: aiConfigured ?? this.aiConfigured,
+      recentCopilotLogs: recentCopilotLogs is _isc.UndefinedSentinel
+          ? this.recentCopilotLogs?.map((e0) => e0.copyWith()).toList()
+          : recentCopilotLogs,
     );
   }
 }

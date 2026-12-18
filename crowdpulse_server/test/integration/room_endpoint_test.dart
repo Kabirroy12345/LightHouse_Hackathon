@@ -235,6 +235,47 @@ void main() {
 
           expect(narration.usedFallback, isTrue);
 
+          // Agentic AI Stage Co-Pilot: non-host rejected, host runs Observe -> Reason -> Act.
+          await expectLater(
+            endpoints.copilot.runStageCopilot(
+              otherAuthedSession,
+              roomCode: created.room.code,
+              goalPrompt: 'Run an Agentic AI quiz',
+              autoExecute: true,
+              announceWithVoice: true,
+            ),
+            throwsA(
+              isA<CrowdPulseException>().having(
+                (e) => e.code,
+                'code',
+                'unauthorized',
+              ),
+            ),
+          );
+
+          final copilotResult = await endpoints.copilot.runStageCopilot(
+            hostSession,
+            roomCode: created.room.code,
+            goalPrompt: 'Run an Agentic AI quiz',
+            autoExecute: true,
+            announceWithVoice: true,
+          );
+          await _waitForEventType(events, 'round_started');
+
+          expect(copilotResult.log.actionType, 'launch_quiz');
+          expect(
+            copilotResult.log.toolsUsed,
+            contains('db.observeLeaderboard'),
+          );
+          expect(copilotResult.launchedRound, isNotNull);
+          expect(copilotResult.launchedRound!.correctOptionIndex, isNull);
+
+          final logs = await endpoints.copilot.getCopilotLogs(
+            guestSession,
+            created.room.code,
+          );
+          expect(logs, hasLength(1));
+
           // Host closes the room -> streams room_closed.
           final closed = await endpoints.room.closeRoom(
             hostSession,

@@ -13,6 +13,9 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:io' as _idi;
+import 'package:crowdpulse_server/src/generated/copilot_action_result.dart'
+    as _idgauvez;
+import 'package:crowdpulse_server/src/generated/copilot_log.dart' as _i0bhsg9j;
 import 'package:crowdpulse_server/src/generated/greetings/greeting.dart'
     as _isec5kr9;
 import 'package:crowdpulse_server/src/generated/join_room_response.dart'
@@ -169,6 +172,8 @@ class TestEndpoints {
 
   late final _JwtRefreshEndpoint jwtRefresh;
 
+  late final _CopilotEndpoint copilot;
+
   late final _RoomEndpoint room;
 
   late final _VoiceEndpoint voice;
@@ -188,6 +193,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     jwtRefresh = _JwtRefreshEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    copilot = _CopilotEndpoint(
       endpoints,
       serializationManager,
     );
@@ -648,6 +657,87 @@ class _JwtRefreshEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_iacs.AuthSuccess>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _CopilotEndpoint {
+  _CopilotEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_idgauvez.CopilotActionResult> runStageCopilot(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required String roomCode,
+    String? goalPrompt,
+    required bool autoExecute,
+    required bool announceWithVoice,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'copilot',
+            method: 'runStageCopilot',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'copilot',
+          methodName: 'runStageCopilot',
+          parameters: _ist.testObjectToJson({
+            'roomCode': roomCode,
+            'goalPrompt': goalPrompt,
+            'autoExecute': autoExecute,
+            'announceWithVoice': announceWithVoice,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_idgauvez.CopilotActionResult>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_i0bhsg9j.CopilotLog>> getCopilotLogs(
+    _ist.TestSessionBuilder sessionBuilder,
+    String roomCode,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'copilot',
+            method: 'getCopilotLogs',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'copilot',
+          methodName: 'getCopilotLogs',
+          parameters: _ist.testObjectToJson({'roomCode': roomCode}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i0bhsg9j.CopilotLog>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/presets.dart';
 import '../core/theme.dart';
 import '../providers/room_provider.dart';
+import 'copilot_stage_card.dart';
 
 class BlitzArenaView extends ConsumerStatefulWidget {
   const BlitzArenaView({super.key});
@@ -148,6 +149,10 @@ class _BlitzArenaViewState extends ConsumerState<BlitzArenaView> {
             )
           else
             _EmptyBlitzState(isHost: state.isHost),
+          if (state.isHost || state.copilotLogs.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            const CopilotStageCard(),
+          ],
           if (state.isHost) ...[
             const SizedBox(height: 16),
             _HostRoundDeck(

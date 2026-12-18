@@ -11,6 +11,9 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'package:crowdpulse_client/src/protocol/copilot_action_result.dart'
+    as _ijlaejd3;
+import 'package:crowdpulse_client/src/protocol/copilot_log.dart' as _i0v6nca4;
 import 'package:crowdpulse_client/src/protocol/greetings/greeting.dart'
     as _iort4qbw;
 import 'package:crowdpulse_client/src/protocol/join_room_response.dart'
@@ -362,6 +365,44 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
+/// Host-authorized Agentic AI Stage Co-Pilot endpoint.
+///
+/// Observes live PostgreSQL room state, plans the highest-impact next action,
+/// executes it autonomously across connected devices, and records an auditable
+/// reasoning trace in `crowd_copilot_log`.
+/// {@category Endpoint}
+class EndpointCopilot extends _isc.EndpointRef {
+  EndpointCopilot(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'copilot';
+
+  /// Host-only: runs one Observe -> Reason -> Act cycle for the room.
+  _ida.Future<_ijlaejd3.CopilotActionResult> runStageCopilot({
+    required String roomCode,
+    String? goalPrompt,
+    required bool autoExecute,
+    required bool announceWithVoice,
+  }) => caller.callServerEndpoint<_ijlaejd3.CopilotActionResult>(
+    'copilot',
+    'runStageCopilot',
+    {
+      'roomCode': roomCode,
+      'goalPrompt': goalPrompt,
+      'autoExecute': autoExecute,
+      'announceWithVoice': announceWithVoice,
+    },
+  );
+
+  /// Returns recent autonomous AI Co-Pilot decision traces for a room.
+  _ida.Future<List<_i0v6nca4.CopilotLog>> getCopilotLogs(String roomCode) =>
+      caller.callServerEndpoint<List<_i0v6nca4.CopilotLog>>(
+        'copilot',
+        'getCopilotLogs',
+        {'roomCode': roomCode},
+      );
+}
+
 /// Core real-time room, synchronized pulse canvas, and live blitz quiz/poll
 /// endpoint for CrowdPulse (Track 01: Here, Together).
 /// {@category Endpoint}
@@ -663,6 +704,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
+  late final EndpointCopilot copilot = EndpointCopilot(this);
+
   late final EndpointRoom room = EndpointRoom(this);
 
   late final EndpointVoice voice = EndpointVoice(this);
@@ -675,6 +718,7 @@ class Client extends _isc.ServerpodClientShared {
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'copilot': copilot,
     'room': room,
     'voice': voice,
     'greeting': greeting,

@@ -13,6 +13,9 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+copilot:
+  - runStageCopilot:
+  - getCopilotLogs:
 room:
   - createRoom:
   - listMyHostedRooms:

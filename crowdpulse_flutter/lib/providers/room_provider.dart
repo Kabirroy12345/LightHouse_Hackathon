@@ -17,6 +17,9 @@ class RoomSessionState {
     this.marks = const [],
     this.pastRoundCount = 0,
     this.gnaniConfigured = false,
+    this.aiConfigured = false,
+    this.copilotLogs = const [],
+    this.isCopilotRunning = false,
     this.myVotedRoundId,
     this.myVotedOptionIndex,
     this.isLoading = false,
@@ -37,6 +40,9 @@ class RoomSessionState {
   final List<PulseMark> marks;
   final int pastRoundCount;
   final bool gnaniConfigured;
+  final bool aiConfigured;
+  final List<CopilotLog> copilotLogs;
+  final bool isCopilotRunning;
   final int? myVotedRoundId;
   final int? myVotedOptionIndex;
   final bool isLoading;
@@ -66,6 +72,9 @@ class RoomSessionState {
     List<PulseMark>? marks,
     int? pastRoundCount,
     bool? gnaniConfigured,
+    bool? aiConfigured,
+    List<CopilotLog>? copilotLogs,
+    bool? isCopilotRunning,
     int? myVotedRoundId,
     int? myVotedOptionIndex,
     bool clearVote = false,
@@ -89,6 +98,9 @@ class RoomSessionState {
       marks: marks ?? this.marks,
       pastRoundCount: pastRoundCount ?? this.pastRoundCount,
       gnaniConfigured: gnaniConfigured ?? this.gnaniConfigured,
+      aiConfigured: aiConfigured ?? this.aiConfigured,
+      copilotLogs: copilotLogs ?? this.copilotLogs,
+      isCopilotRunning: isCopilotRunning ?? this.isCopilotRunning,
       myVotedRoundId: clearVote
           ? null
           : (myVotedRoundId ?? this.myVotedRoundId),
@@ -193,6 +205,8 @@ class RoomController extends Notifier<RoomSessionState> {
       marks: snap.recentMarks,
       pastRoundCount: snap.pastRoundCount,
       gnaniConfigured: snap.gnaniConfigured,
+      aiConfigured: snap.aiConfigured,
+      copilotLogs: snap.recentCopilotLogs ?? const [],
       soundEnabled: state.soundEnabled,
       isLoading: false,
       isStreamLive: false,
@@ -270,12 +284,22 @@ class RoomController extends Notifier<RoomSessionState> {
         event.type == 'round_started' &&
         event.roundTally?.roundId != state.myVotedRoundId;
 
+    var updatedLogs = state.copilotLogs;
+    if (event.copilotLog != null &&
+        !updatedLogs.any((l) => l.id == event.copilotLog!.id)) {
+      updatedLogs = [event.copilotLog!, ...updatedLogs];
+      if (updatedLogs.length > 10) {
+        updatedLogs = updatedLogs.sublist(0, 10);
+      }
+    }
+
     var nextState = state.copyWith(
       room: updatedRoom,
       me: updatedMe,
       participants: updatedParticipants,
       activeRound: event.roundTally ?? state.activeRound,
       marks: updatedMarks,
+      copilotLogs: updatedLogs,
       isStreamLive: true,
       clearVote: shouldClearVote,
       superPulseCount: crossedMilestone
@@ -514,6 +538,43 @@ class RoomController extends Notifier<RoomSessionState> {
       state = state.copyWith(room: updated, clearError: true);
     } catch (e) {
       state = state.copyWith(errorMessage: _friendlyError(e));
+    }
+  }
+
+  Future<CopilotActionResult?> runStageCopilot({
+    String? goalPrompt,
+    bool autoExecute = true,
+    bool announceWithVoice = true,
+  }) async {
+    final code = state.room?.code;
+    if (code == null || !state.isHost) return null;
+    state = state.copyWith(isCopilotRunning: true, clearError: true);
+    try {
+      final result = await client.copilot.runStageCopilot(
+        roomCode: code,
+        goalPrompt: goalPrompt,
+        autoExecute: autoExecute,
+        announceWithVoice: announceWithVoice,
+      );
+      final updatedLogs = [
+        result.log,
+        ...state.copilotLogs.where((l) => l.id != result.log.id),
+      ].take(10).toList();
+
+      state = state.copyWith(
+        isCopilotRunning: false,
+        room: result.updatedRoom,
+        activeRound: result.launchedRound ?? state.activeRound,
+        copilotLogs: updatedLogs,
+        clearVote: result.launchedRound != null,
+      );
+      return result;
+    } catch (e) {
+      state = state.copyWith(
+        isCopilotRunning: false,
+        errorMessage: _friendlyError(e),
+      );
+      return null;
     }
   }
 

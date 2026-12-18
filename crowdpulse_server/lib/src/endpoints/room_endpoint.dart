@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
@@ -391,135 +389,16 @@ class RoomEndpoint extends Endpoint {
     bool announceWithVoice = false,
   }) async {
     final room = await RoomService.requireAuthenticatedHost(session, roomCode);
-    if (!room.isActive) {
-      throw CrowdPulseException(
-        code: 'room_closed',
-        message: 'Cannot start a round in a closed room.',
-      );
-    }
-
-    final cleanPrompt = prompt.trim();
-    if (cleanPrompt.length < 3 || cleanPrompt.length > 180) {
-      throw CrowdPulseException(
-        code: 'invalid_input',
-        message: 'Prompt must be between 3 and 180 characters.',
-      );
-    }
-
-    final cleanType = roundType.trim().toLowerCase();
-    if (!RoomService.allowedRoundTypes.contains(cleanType)) {
-      throw CrowdPulseException(
-        code: 'invalid_input',
-        message: 'Round type must be either "quiz" or "poll".',
-      );
-    }
-
-    final cleanOptions = options
-        .map((o) => o.trim())
-        .where((o) => o.isNotEmpty)
-        .toList();
-    if (cleanOptions.length < 2 || cleanOptions.length > 4) {
-      throw CrowdPulseException(
-        code: 'invalid_input',
-        message: 'Provide between 2 and 4 non-empty options.',
-      );
-    }
-
-    if (cleanType == 'quiz') {
-      if (correctOptionIndex == null ||
-          correctOptionIndex < 0 ||
-          correctOptionIndex >= cleanOptions.length) {
-        throw CrowdPulseException(
-          code: 'invalid_input',
-          message: 'Quiz rounds require a valid correct option index.',
-        );
-      }
-    }
-
-    final clampedDuration = durationSeconds < 8
-        ? 8
-        : (durationSeconds > 120 ? 120 : durationSeconds);
-    final now = DateTime.now().toUtc();
-    final endsAt = now.add(Duration(seconds: clampedDuration));
-
-    late RoomRound createdRound;
-
-    await session.db.transaction((tx) async {
-      // Close any previously active rounds in this room.
-      final openRounds = await RoomRound.db.find(
-        session,
-        where: (t) => t.roomId.equals(room.id!) & t.status.equals('active'),
-        transaction: tx,
-      );
-      for (final old in openRounds) {
-        await RoomRound.db.updateRow(
-          session,
-          old.copyWith(status: 'closed'),
-          transaction: tx,
-        );
-      }
-
-      createdRound = await RoomRound.db.insertRow(
-        session,
-        RoomRound(
-          roomId: room.id!,
-          prompt: cleanPrompt,
-          roundType: cleanType,
-          optionsJson: jsonEncode(cleanOptions),
-          correctOptionIndex: cleanType == 'quiz' ? correctOptionIndex : null,
-          status: 'active',
-          durationSeconds: clampedDuration,
-          startedAt: now,
-          endsAt: endsAt,
-        ),
-        transaction: tx,
-      );
-
-      await Room.db.updateRow(
-        session,
-        room.copyWith(activeMode: 'blitz'),
-        transaction: tx,
-      );
-    });
-
-    final tally = await RoomService.buildRoundTally(session, createdRound);
-    final leaderboard = await RoomService.loadLeaderboard(session, room.id!);
-
-    await RoomService.broadcast(
+    return RoomService.launchRound(
       session,
-      RoomEvent(
-        type: 'round_started',
-        roomCode: room.code,
-        energyScore: room.energyScore,
-        activeMode: 'blitz',
-        roundTally: tally,
-        participants: leaderboard,
-        emittedAt: DateTime.now().toUtc(),
-      ),
+      room: room,
+      prompt: prompt,
+      roundType: roundType,
+      options: options,
+      correctOptionIndex: correctOptionIndex,
+      durationSeconds: durationSeconds,
+      announceWithVoice: announceWithVoice,
     );
-
-    if (announceWithVoice) {
-      final narration = await GnaniVoiceService.synthesize(
-        session,
-        text: cleanPrompt,
-        languageCode: room.voiceLanguage,
-        voiceName: room.voiceName,
-      );
-      await RoomService.broadcast(
-        session,
-        RoomEvent(
-          type: 'voice_cue',
-          roomCode: room.code,
-          voiceText: narration.text,
-          voiceLanguage: narration.languageCode,
-          voiceAudioBase64: narration.audioBase64,
-          voiceProvider: narration.provider,
-          emittedAt: DateTime.now().toUtc(),
-        ),
-      );
-    }
-
-    return tally;
   }
 
   /// Participant-authorized: submits a single vote/answer for an active round.

@@ -6,3 +6,5 @@ fields:
   recentMarks: List<PulseMark>
   pastRoundCount: int
   gnaniConfigured: bool
+  aiConfigured: bool
+  recentCopilotLogs: List<CopilotLog>?

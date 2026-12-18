@@ -47,9 +47,10 @@
 - **Anti-Cheat Answer Masking:** `correctOptionIndex` is stripped by the server while voting is active and only revealed when the host clicks **Reveal & Score**.
 - **Speed-Bonus Scoring:** Faster correct answers earn **100–150 points**; PostgreSQL unique constraints enforce one vote per participant per round.
 
-### 4. Live Ranked Podium & Multilingual Gnani Voice Stage
-- **Global Stage Mode Sync:** Switching between **Pulse Wall**, **Blitz Arena**, and **Podium** updates every connected phone automatically.
-- **Gnani Voice (`Timbre v3.0`) Integration:** Hosts can broadcast announcements across **10 Indian languages & Indian English** (`en-IN`, `hi-IN`, `bn-IN`, `ta-IN`, `te-IN`, `kn-IN`, `mr-IN`, `gu-IN`, `ml-IN`, `pa-IN`) using `gnaniApiKey` stored strictly in Serverpod Cloud passwords—with automatic browser Web Speech + visual caption fallback when no key is configured.
+### 4. Agentic AI Stage Co-Pilot & Multilingual Gnani Voice
+- **Autonomous Observe → Reason → Act Loop:** The **AI Stage Co-Pilot** (`CopilotEndpoint.runStageCopilot`) inspects live PostgreSQL room telemetry (active device count, room energy, pulse velocity, past rounds, and leaderboard spread), plans the highest-impact next action (Quiz, Crowd Poll, or Podium Finale), executes it live across every device, and records an auditable trace in `crowd_copilot_log`.
+- **LLM + Resilient Policy:** Uses `geminiApiKey` (`gemini-2.5-flash`) or `openaiApiKey` (`gpt-4o-mini`) via Serverpod Cloud passwords when configured, and seamlessly falls back to a context-aware Telemetry Stage Director policy when no LLM key is set.
+- **Gnani Voice (`Timbre v3.0`) Integration:** Hosts can broadcast announcements across **10 Indian languages & Indian English** (`en-IN`, `hi-IN`, `bn-IN`, `ta-IN`, `te-IN`, `kn-IN`, `mr-IN`, `gu-IN`, `ml-IN`, `pa-IN`) using `gnaniApiKey` stored strictly in Serverpod Cloud passwords—with automatic browser Web Speech + visual caption fallback.
 
 ---
 
@@ -89,11 +90,12 @@
 
 ```mermaid
 flowchart LR
-    H["Host Device (Web / Mobile)<br/>Serverpod Auth + Stage Controls"] -->|Typed RPC + Stream| S["Serverpod 4.2 Server<br/>RoomEndpoint &amp; VoiceEndpoint"]
+    H["Host Device (Web / Mobile)<br/>Serverpod Auth + AI Co-Pilot"] -->|Typed RPC + Stream| S["Serverpod 4.2 Server<br/>Room, Voice &amp; Copilot Endpoints"]
     G["Guest Phones (?room=CODE)<br/>Flutter + Riverpod"] -->|joinToken + Stream| S
     S -->|session.messages Broadcast| H
     S -->|session.messages Broadcast| G
-    S -->|ACID ORM Transactions| DB[("Managed PostgreSQL<br/>5 Tables + Migrations")]
+    S -->|ACID ORM + Telemetry| DB[("Managed PostgreSQL<br/>6 Tables + Migrations")]
+    S -->|Optional LLM Secret| AI["Gemini 2.5 / OpenAI Planner<br/>(or Telemetry Policy Fallback)"]
     S -->|session.passwords['gnaniApiKey']| GV["Gnani Timbre v3.0 TTS API<br/>(or Device Speech Fallback)"]
 ```
 
@@ -105,17 +107,18 @@ flowchart LR
 | `RoomRound` | `crowd_round` | FK `roomId` (`Cascade`), `prompt`, `roundType`, `optionsJson`, `correctOptionIndex`, `status`, `durationSeconds`, `endsAt` |
 | `RoundVote` | `crowd_round_vote` | Unique composite index `(roundId, participantId)`, `optionIndex`, `pointsAwarded`, `votedAt` |
 | `PulseMark` | `crowd_pulse_mark` | Indexed `(roomId, createdAt)`, `kind` (`ripple` / `spark` / `clap` / `boost` / `stroke`), normalized `(x, y, endX, endY)` |
+| `CopilotLog` | `crowd_copilot_log` | Indexed `(roomId, createdAt)`, `goalPrompt`, `observedSummary`, `toolsUsed`, `reasoning`, `actionType`, `generatedPrompt`, `voiceCue`, `provider` |
 
 ---
 
 ## 🔒 Security & Engineering Verification
 
-- **No Secrets in Git:** `crowdpulse_server/config/passwords.yaml` is gitignored and never committed. Optional `gnaniApiKey` is configured at runtime via `serverpod cloud password set gnaniApiKey`.
+- **No Secrets in Git:** `crowdpulse_server/config/passwords.yaml` is gitignored and never committed. Optional `gnaniApiKey`, `geminiApiKey`, and `openaiApiKey` are configured at runtime via `serverpod cloud password set`.
 - **Server-Side Authorization:** Every host operation verifies `session.authenticated` + `room.hostUserId`; every guest action verifies a CSPRNG-generated `joinToken`.
 - **Verification Results:**
   - `dart analyze --fatal-infos` (`crowdpulse_server`): **0 issues**
   - `dart analyze --fatal-infos` (`crowdpulse_flutter`): **0 issues**
-  - `dart test` (`crowdpulse_server` against embedded PostgreSQL): **3/3 integration tests passing** (`room_endpoint_test.dart` covers auth gates, 2-device WebSocket stream fan-out, forged token rejection, quiz masking, duplicate vote blocking, scoring, and voice fallback)
+  - `dart test` (`crowdpulse_server` against embedded PostgreSQL): **3/3 integration tests passing** (`room_endpoint_test.dart` covers auth gates, 2-device WebSocket stream fan-out, forged token rejection, quiz masking, duplicate vote blocking, scoring, voice fallback, and Agentic AI Co-Pilot execution + audit logging)
   - `flutter test` (`crowdpulse_flutter`): **2/2 unit tests passing**
   - `serverpod cloud status live`: **Running (`1/1` podlet ready)** on `crowdpulse.serverpod.space`
 
@@ -126,11 +129,11 @@ flowchart LR
 ```text
 crowdpulse/
 ├── crowdpulse_server/         # Serverpod 4.2 backend, .spy.yaml models, endpoints, migrations & web bundle
-│   ├── lib/src/endpoints/     # RoomEndpoint & VoiceEndpoint
-│   ├── lib/src/models/        # 5 PostgreSQL tables + DTOs + CrowdPulseException
-│   ├── lib/src/services/      # RoomService & GnaniVoiceService
-│   ├── migrations/            # 20261214055224032-crowdpulse-initial
-│   ├── test/integration/      # Embedded PostgreSQL + stream integration tests
+│   ├── lib/src/endpoints/     # RoomEndpoint, VoiceEndpoint & CopilotEndpoint
+│   ├── lib/src/models/        # 6 PostgreSQL tables + DTOs + CrowdPulseException
+│   ├── lib/src/services/      # RoomService, GnaniVoiceService & StageCopilotService
+│   ├── migrations/            # crowdpulse-initial & copilot-agent SQL migrations
+│   ├── test/integration/      # Embedded PostgreSQL + stream + AI Co-Pilot integration tests
 │   └── scloud.yaml            # Linked Serverpod Cloud project configuration
 ├── crowdpulse_client/         # Generated type-safe Dart client
 ├── crowdpulse_flutter/        # Responsive Flutter Web + Mobile client (Riverpod + CustomPainter)
@@ -138,7 +141,7 @@ crowdpulse/
 │       ├── core/              # Theme, Blitz presets & cross-platform audio player
 │       ├── providers/         # AuthLobbyController & RoomController
 │       ├── features/          # LandingScreen & RoomScreen
-│       └── widgets/           # PulseStageCanvas, BlitzArenaView, Podium, QR & Voice sheets
+│       └── widgets/           # PulseStageCanvas, BlitzArenaView, CopilotStageCard, Podium, QR & Voice
 └── docs/                      # Pitch deck (PPTX/PDF), Executive Summary (PNG/PDF), Demo MP4 & screenshots
 ```
 

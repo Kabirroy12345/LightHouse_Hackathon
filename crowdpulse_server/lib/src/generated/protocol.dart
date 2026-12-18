@@ -11,6 +11,7 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:crowdpulse_server/src/generated/copilot_log.dart' as _i0bhsg9j;
 import 'package:crowdpulse_server/src/generated/room.dart' as _i2tmg6rw;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -18,6 +19,8 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'copilot_action_result.dart' as _ins12te9;
+import 'copilot_log.dart' as _ipqhoeos;
 import 'crowd_pulse_exception.dart' as _iomftu0u;
 import 'greetings/greeting.dart' as _izw8z7ou;
 import 'join_room_response.dart' as _i2fajtwe;
@@ -31,6 +34,8 @@ import 'round_tally.dart' as _imfs6hw9;
 import 'round_vote.dart' as _i8717v6z;
 import 'voice_narration_result.dart' as _i57764iy;
 import 'voice_status.dart' as _iiepmy64;
+export 'copilot_action_result.dart';
+export 'copilot_log.dart';
 export 'crowd_pulse_exception.dart';
 export 'greetings/greeting.dart';
 export 'join_room_response.dart';
@@ -58,6 +63,8 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.ProtocolDeserialization.cached(
         this,
         types: const [
+          _is.getType<_ins12te9.CopilotActionResult>,
+          _is.getType<_ipqhoeos.CopilotLog>,
           _is.getType<_iomftu0u.CrowdPulseException>,
           _is.getType<_izw8z7ou.Greeting>,
           _is.getType<_i2fajtwe.JoinRoomResponse>,
@@ -71,6 +78,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i8717v6z.RoundVote>,
           _is.getType<_i57764iy.VoiceNarrationResult>,
           _is.getType<_iiepmy64.VoiceStatus>,
+          _is.getType<_ins12te9.CopilotActionResult?>,
+          _is.getType<_ipqhoeos.CopilotLog?>,
           _is.getType<_iomftu0u.CrowdPulseException?>,
           _is.getType<_izw8z7ou.Greeting?>,
           _is.getType<_i2fajtwe.JoinRoomResponse?>,
@@ -87,8 +96,11 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_iw8zamkd.RoomParticipant>>,
           _is.getType<List<_iw8zamkd.RoomParticipant>?>,
           _is.getType<List<_iqdn9dpw.PulseMark>>,
+          _is.getType<List<_ipqhoeos.CopilotLog>>,
+          _is.getType<List<_ipqhoeos.CopilotLog>?>,
           _is.getType<List<String>>,
           _is.getType<List<int>>,
+          _is.getType<List<_i0bhsg9j.CopilotLog>>,
           _is.getType<List<_i2tmg6rw.Room>>,
           _is.getType<List<String>>,
         ],
@@ -98,6 +110,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _isp.Protocol.new,
         ],
         classNames: const [
+          'CopilotActionResult',
+          'CopilotLog',
           'CrowdPulseException',
           'Greeting',
           'JoinRoomResponse',
@@ -122,6 +136,121 @@ class Protocol extends _is.DatabaseSerializationManager
   ];
 
   static List<_isp.TableDefinition> get _ownTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'crowd_copilot_log',
+      dartName: 'CopilotLog',
+      schema: 'public',
+      module: 'crowdpulse',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'roomId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'goalPrompt',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'observedSummary',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'toolsUsed',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'reasoning',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'actionType',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'generatedPrompt',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'voiceCue',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'provider',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'autoExecuted',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'crowd_copilot_log_fk_0',
+          columns: ['roomId'],
+          referenceTable: 'crowd_room',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'crowd_copilot_room_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'roomId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'createdAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
     _isp.TableDefinition(
       name: 'crowd_participant',
       dartName: 'RoomParticipant',
@@ -669,6 +798,12 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
 
+    if (t == _ins12te9.CopilotActionResult) {
+      return _ins12te9.CopilotActionResult.fromJson(data) as T;
+    }
+    if (t == _ipqhoeos.CopilotLog) {
+      return _ipqhoeos.CopilotLog.fromJson(data) as T;
+    }
     if (t == _iomftu0u.CrowdPulseException) {
       return _iomftu0u.CrowdPulseException.fromJson(data) as T;
     }
@@ -707,6 +842,15 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _iiepmy64.VoiceStatus) {
       return _iiepmy64.VoiceStatus.fromJson(data) as T;
+    }
+    if (t == _is.getType<_ins12te9.CopilotActionResult?>()) {
+      return (data != null
+              ? _ins12te9.CopilotActionResult.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _is.getType<_ipqhoeos.CopilotLog?>()) {
+      return (data != null ? _ipqhoeos.CopilotLog.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_iomftu0u.CrowdPulseException?>()) {
       return (data != null
@@ -775,11 +919,31 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ipqhoeos.CopilotLog>) {
+      return (data as List)
+              .map((e) => deserialize<_ipqhoeos.CopilotLog>(e))
+              .toList()
+          as T;
+    }
+    if (t == _is.getType<List<_ipqhoeos.CopilotLog>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_ipqhoeos.CopilotLog>(e))
+                    .toList()
+              : null)
+          as T;
+    }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
+    }
+    if (t == List<_i0bhsg9j.CopilotLog>) {
+      return (data as List)
+              .map((e) => deserialize<_i0bhsg9j.CopilotLog>(e))
+              .toList()
+          as T;
     }
     if (t == List<_i2tmg6rw.Room>) {
       return (data as List).map((e) => deserialize<_i2tmg6rw.Room>(e)).toList()
@@ -803,6 +967,8 @@ class Protocol extends _is.DatabaseSerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _ins12te9.CopilotActionResult => 'CopilotActionResult',
+      _ipqhoeos.CopilotLog => 'CopilotLog',
       _iomftu0u.CrowdPulseException => 'CrowdPulseException',
       _izw8z7ou.Greeting => 'Greeting',
       _i2fajtwe.JoinRoomResponse => 'JoinRoomResponse',
@@ -830,6 +996,10 @@ class Protocol extends _is.DatabaseSerializationManager
     }
 
     switch (data) {
+      case _ins12te9.CopilotActionResult():
+        return 'CopilotActionResult';
+      case _ipqhoeos.CopilotLog():
+        return 'CopilotLog';
       case _iomftu0u.CrowdPulseException():
         return 'CrowdPulseException';
       case _izw8z7ou.Greeting():
@@ -881,6 +1051,12 @@ class Protocol extends _is.DatabaseSerializationManager
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'CopilotActionResult') {
+      return deserialize<_ins12te9.CopilotActionResult>(data['data']);
+    }
+    if (dataClassName == 'CopilotLog') {
+      return deserialize<_ipqhoeos.CopilotLog>(data['data']);
     }
     if (dataClassName == 'CrowdPulseException') {
       return deserialize<_iomftu0u.CrowdPulseException>(data['data']);
@@ -968,6 +1144,8 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
     switch (t) {
+      case _ipqhoeos.CopilotLog:
+        return _ipqhoeos.CopilotLog.t;
       case _iqdn9dpw.PulseMark:
         return _iqdn9dpw.PulseMark.t;
       case _ieflxecy.Room:

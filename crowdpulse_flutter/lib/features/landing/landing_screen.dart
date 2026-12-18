@@ -172,6 +172,11 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                               color: CrowdPalette.lime,
                             ),
                             _TelemetryPill(
+                              icon: Icons.auto_awesome_rounded,
+                              label: 'AGENTIC AI CO-PILOT',
+                              color: CrowdPalette.violet,
+                            ),
+                            _TelemetryPill(
                               icon: Icons.graphic_eq_rounded,
                               label: voiceStatus?.gnaniConfigured == true
                                   ? 'GNANI TIMBRE v3.0'

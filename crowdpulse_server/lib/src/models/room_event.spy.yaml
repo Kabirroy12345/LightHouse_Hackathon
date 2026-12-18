@@ -12,4 +12,5 @@ fields:
   voiceLanguage: String?
   voiceAudioBase64: String?
   voiceProvider: String?
+  copilotLog: CopilotLog?
   emittedAt: DateTime

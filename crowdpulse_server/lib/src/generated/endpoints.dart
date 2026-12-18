@@ -17,6 +17,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
+import '../endpoints/copilot_endpoint.dart' as _ihft4d9p;
 import '../endpoints/room_endpoint.dart' as _io7erjyw;
 import '../endpoints/voice_endpoint.dart' as _iq0gswfc;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
@@ -44,6 +45,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'jwtRefresh',
+          null,
+        ),
+      'copilot': _ihft4d9p.CopilotEndpoint()
+        ..initialize(
+          server,
+          'copilot',
           null,
         ),
       'room': _io7erjyw.RoomEndpoint()
@@ -356,6 +363,68 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         refreshToken: params['refreshToken'],
                       ),
+        ),
+      },
+    );
+    connectors['copilot'] = _is.EndpointConnector(
+      name: 'copilot',
+      endpoint: endpoints['copilot']!,
+      methodConnectors: {
+        'runStageCopilot': _is.MethodConnector(
+          name: 'runStageCopilot',
+          params: {
+            'roomCode': _is.ParameterDescription(
+              name: 'roomCode',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'goalPrompt': _is.ParameterDescription(
+              name: 'goalPrompt',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'autoExecute': _is.ParameterDescription(
+              name: 'autoExecute',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+            'announceWithVoice': _is.ParameterDescription(
+              name: 'announceWithVoice',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['copilot'] as _ihft4d9p.CopilotEndpoint)
+                  .runStageCopilot(
+                    session,
+                    roomCode: params['roomCode'],
+                    goalPrompt: params['goalPrompt'],
+                    autoExecute: params['autoExecute'],
+                    announceWithVoice: params['announceWithVoice'],
+                  ),
+        ),
+        'getCopilotLogs': _is.MethodConnector(
+          name: 'getCopilotLogs',
+          params: {
+            'roomCode': _is.ParameterDescription(
+              name: 'roomCode',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['copilot'] as _ihft4d9p.CopilotEndpoint)
+                  .getCopilotLogs(
+                    session,
+                    params['roomCode'],
+                  ),
         ),
       },
     );

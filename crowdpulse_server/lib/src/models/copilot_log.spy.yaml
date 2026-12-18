@@ -1,0 +1,17 @@
+class: CopilotLog
+table: crowd_copilot_log
+fields:
+  roomId: int, relation(parent=crowd_room, onDelete=Cascade)
+  goalPrompt: String
+  observedSummary: String
+  toolsUsed: String
+  reasoning: String
+  actionType: String
+  generatedPrompt: String?
+  voiceCue: String?
+  provider: String
+  autoExecuted: bool, default=true
+  createdAt: DateTime, default=now
+indexes:
+  crowd_copilot_room_idx:
+    fields: roomId, createdAt
