@@ -21,6 +21,7 @@
 
 | Resource | Details |
 | :--- | :--- |
+| **Team Name** | **Moscow Warriors** — Kabir Roy (Lead), Pulkit Agrawal, Aritra Mahanty, Tejas Ranjeet |
 | **Live Web App (Serverpod Cloud)** | https://crowdpulse.serverpod.space/ |
 | **Live API Endpoint** | https://crowdpulse.api.serverpod.space/ |
 | **Serverpod Cloud Project ID** | `crowdpulse` |
@@ -173,5 +174,5 @@ serverpod cloud deploy
 ---
 
 <p align="center">
-  Built with ⚡ by <strong>Kabir Roy</strong> for the <strong>LightHouse × Serverpod Hackathon</strong>
+  Built with ⚡ by <strong>Team Moscow Warriors</strong> (Kabir Roy, Pulkit Agrawal, Aritra Mahanty, Tejas Ranjeet) for the <strong>LightHouse × Serverpod Hackathon</strong>
 </p>
